@@ -1,0 +1,20 @@
+output_directory: '/home/ubuntu'
+
+prefix: 'arg'
+
+topics:
+  - '/cpu_monitor/(.*)'
+  - '/node_infos'
+  - '/node_status'
+
+
+  - '/clock'
+
+  - '/ndt_pose'
+  - '/ndt_reliability'
+  - '/ndt_stat'
+  - '/ndt_odom'
+  - '/gps_odom'
+
+  - '/tf'
+  - '/os1_cloud_node/points'
