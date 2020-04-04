@@ -1,0 +1,13 @@
+<?xml version="1.0"?>
+<launch>
+
+    <arg name="autostart_recording" default="true" />
+    <arg name="file_name" default="$(find data_recording)/config/config_include.yaml" />
+
+    <node name="data_recording" pkg="data_recording" type="data_recording.py" output="screen" >
+        <param name="autostart_recording" value="$(arg autostart_recording)" />
+        <rosparam file="$(arg file_name)" command="load" />
+    </node>
+
+</launch>
+

@@ -1,20 +1,7 @@
-output_directory: '/home/ubuntu'
+output_directory: '/home/xubuntu/bagfiles'
 
 prefix: 'arg'
 
-topics:
-  - '/cpu_monitor/(.*)'
-  - '/node_infos'
-  - '/node_status'
+name_config: 'config'
 
-
-  - '/clock'
-
-  - '/ndt_pose'
-  - '/ndt_reliability'
-  - '/ndt_stat'
-  - '/ndt_odom'
-  - '/gps_odom'
-
-  - '/tf'
-  - '/os1_cloud_node/points'
+  

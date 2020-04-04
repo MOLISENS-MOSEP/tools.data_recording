@@ -1,0 +1,13 @@
+output_directory: '/home/xubuntu/bagfiles'
+
+prefix: 'arg'
+
+topics_include:
+  - '/cpu_monitor/(.*)'
+  - '/node_infos'
+  - '/node_status'
+
+
+name_config: 'config_include'
+
+  
