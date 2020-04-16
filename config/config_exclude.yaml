@@ -2,6 +2,10 @@ output_directory: '/home/xubuntu/bagfiles'
 
 prefix: 'arg'
 
+recording_name: 'config_exclude' #name of the config file for data recording
+
+autostart_recording: true
+
 topics_exclude:
   - '/clock'
 
@@ -14,5 +18,8 @@ topics_exclude:
   - '/tf'
   - '/os1_cloud_node/points'
 
-name_config: 'config_exclude'
+topics_include:
+  - '/ignore'     
+
+
   

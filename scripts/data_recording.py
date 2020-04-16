@@ -23,22 +23,24 @@ class DataRecorder():
 
 
 
-        self.topics = rospy.get_param('/data_recording/topics', [])
+        #self.topics = rospy.get_param('/data_recording/topics', [])
         self.topics_include = rospy.get_param('/data_recording/topics_include', [])
         self.topics_exclude = rospy.get_param('/data_recording/topics_exclude', [])
-        self.name_config = rospy.get_param('/data_recording/name_config', '')
+        self.recording_name = rospy.get_param('/data_recording/recording_name', '')
         
 
         if not self.topics_include:
             rospy.logerr('No Topics Specified.')
+        if not self.topics_exclude:
+            rospy.logerr('No Topics Specified.')
 
 
-        if self.name_config == "config_include":
+        if self.recording_name == "config_include":
             self.command = ['rosrun', 'rosbag', 'record', '-j', '-e'] + self.topics_include  + ['-o', self.prefix_recording , '__name:=data_recording_myrecorder']
-        elif self.name_config == "config_exclude":
-            self.command = ['rosrun', 'rosbag', 'record', '-j', '-e'] + self.topics  + ['-x'] + self.topics_exclude + ['-o', self.prefix_recording , '__name:=data_recording_myrecorder']
+        elif self.recording_name == "config_exclude":
+            self.command = ['rosrun', 'rosbag', 'record', '-j', '-a', '-x'] + self.topics_exclude + ['-o', self.prefix_recording , '__name:=data_recording_myrecorder']
         else:
-            self.command = ['rosrun', 'rosbag', 'record', '-j', '-e'] + self.topics  + ['-o', self.prefix_recording , '__name:=data_recording_myrecorder']
+            self.command = ['rosrun', 'rosbag', 'record', '-j', '-a', '-o', self.prefix_recording , '__name:=data_recording_myrecorder']
 
         rospy.loginfo('Data Recorder Started')
         

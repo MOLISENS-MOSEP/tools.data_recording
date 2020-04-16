@@ -2,6 +2,14 @@ output_directory: '/home/xubuntu/bagfiles'
 
 prefix: 'arg'
 
-name_config: 'config'
+recording_name: 'config' #name of the config file for data recording
+
+autostart_recording: true
+
+topics_include:
+  - '/ignore'  
+
+topics_exclude:
+  - '/ignore'  
 
   

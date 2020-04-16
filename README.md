@@ -15,7 +15,15 @@ cd ..
 catkin_make
 ```
 
-You need to make new folder where you want to save your bag files and to add the path of this folder in config files (**output_directory**). Config files are in the config folder.
+## Config files
+Config files are in the config folder.
+Every config file has declared parameters:
+- **output_directory** - path of the folder where you want to save your bag files
+- **prefix** - Prepend PREFIX to beginning of bag name before date stamp.
+- **recording_name** - name of the config file for recording data
+- **autostart_recording** - whether to automatically start recording. When this parameter is true, the recording will be initially active.
+- **topics_include** - list of included topics
+- **topics_exclude** - list of excluded topics
 
 ## Run the package
 Depending on which topics we want to receive data from, different launch files are runed.
