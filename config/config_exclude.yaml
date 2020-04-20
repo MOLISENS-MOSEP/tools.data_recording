@@ -1,25 +1,16 @@
-output_directory: '/home/xubuntu/bagfiles'
+output_directory: '/ros/bagfiles'      # relativ to home directory
 
-prefix: 'arg'
+prefix: 'vif'
 
-recording_name: 'config_exclude' #name of the config file for data recording
+recording_mode: 'exclude'    # all: record all topics
+                             # include: included topics
+                             # exclude: all topics - excluded topics
 
-autostart_recording: true
+autostart_recording: true    # true or false
 
 topics_exclude:
-  - '/clock'
-
-  - '/ndt_pose'
-  - '/ndt_reliability'
-  - '/ndt_stat'
-  - '/ndt_odom'
-  - '/gps_odom'
-
+  - '/lidar_middle_left/(.*)'
   - '/tf'
-  - '/os1_cloud_node/points'
 
-topics_include:
-  - '/ignore'     
-
-
-  
+#topics_include:
+#  - '/ignore'     

@@ -1,20 +1,16 @@
-output_directory: '/home/xubuntu/bagfiles'
+output_directory: '/ros/bagfiles'      # relativ to home directory
 
-prefix: 'arg'
+prefix: 'vif'
 
-recording_name: 'config_include' #name of the config file for data recording
+recording_mode: 'include'    # all: record all topics
+                             # include: included topics
+                             # exclude: all topics - excluded topics
 
-autostart_recording: true
+autostart_recording: true    # true or false
 
 topics_include:
-  - '/cpu_monitor/(.*)'
-  - '/node_infos'
-  - '/node_status'
+  - '/lidar_middle_left/(.*)'
+  - '/tf'
 
-topics_exclude:
-  - '/ignore'
-
-
-
-
-  
+#topics_exclude:
+#  - '/ignore'
