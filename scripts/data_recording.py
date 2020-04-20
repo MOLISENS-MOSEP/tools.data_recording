@@ -16,7 +16,7 @@ class DataRecorder():
         self.stop_recording_service = rospy.Service('/stop_recording', Trigger, self.stop_recording)
 
         self.output_directory = expanduser("~") + rospy.get_param('~output_directory', '/ros/bagfiles/')
-        self.autostart_recording = rospy.get_param('~autostart_recording', False)
+        self.autostart_recording = rospy.get_param('~autostart_recording', True)
         self.prefix_recording = rospy.get_param('~prefix', '')
 
         self.topics_include = rospy.get_param('~topics_include', [])
