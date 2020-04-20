@@ -1,0 +1,20 @@
+output_directory: '/home/xubuntu/bagfiles'
+
+prefix: 'arg'
+
+recording_name: 'config_include' #name of the config file for data recording
+
+autostart_recording: true
+
+topics_include:
+  - '/cpu_monitor/(.*)'
+  - '/node_infos'
+  - '/node_status'
+
+topics_exclude:
+  - '/ignore'
+
+
+
+
+  

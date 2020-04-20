@@ -1,0 +1,25 @@
+output_directory: '/home/xubuntu/bagfiles'
+
+prefix: 'arg'
+
+recording_name: 'config_exclude' #name of the config file for data recording
+
+autostart_recording: true
+
+topics_exclude:
+  - '/clock'
+
+  - '/ndt_pose'
+  - '/ndt_reliability'
+  - '/ndt_stat'
+  - '/ndt_odom'
+  - '/gps_odom'
+
+  - '/tf'
+  - '/os1_cloud_node/points'
+
+topics_include:
+  - '/ignore'     
+
+
+  

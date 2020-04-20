@@ -1,20 +1,15 @@
-output_directory: '/home/ubuntu'
+output_directory: '/home/xubuntu/bagfiles'
 
 prefix: 'arg'
 
-topics:
-  - '/cpu_monitor/(.*)'
-  - '/node_infos'
-  - '/node_status'
+recording_name: 'config' #name of the config file for data recording
 
+autostart_recording: true
 
-  - '/clock'
+topics_include:
+  - '/ignore'  
 
-  - '/ndt_pose'
-  - '/ndt_reliability'
-  - '/ndt_stat'
-  - '/ndt_odom'
-  - '/gps_odom'
+topics_exclude:
+  - '/ignore'  
 
-  - '/tf'
-  - '/os1_cloud_node/points'
+  
