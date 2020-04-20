@@ -1,13 +1,11 @@
 output_directory: '/ros/bagfiles'      # relativ to home directory
-
 prefix: 'vif'
-
+autostart_recording: true    # true or false
+compression: false            # true or false
+split_size_mb: 0           # 0: not splitted, >0 splitted
 recording_mode: 'include'    # all: record all topics
                              # include: included topics
                              # exclude: all topics - excluded topics
-
-autostart_recording: true    # true or false
-
 topics_include:
   - '/lidar_middle_left/(.*)'
   - '/tf'

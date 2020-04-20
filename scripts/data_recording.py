@@ -21,27 +21,53 @@ class DataRecorder():
 
         self.topics_include = rospy.get_param('~topics_include', [])
         self.topics_exclude = rospy.get_param('~topics_exclude', [])
-        self.recording_mode = rospy.get_param('~recording_mode', '')
+        self.recording_mode = rospy.get_param('~recording_mode', 'all')
+        self.compression = rospy.get_param('~compression', 'false')
+        self.split_size_mb = rospy.get_param('~split_size_mb', 0)
 
-        rospy.loginfo("Recording mode: %s / Autostart: %s / Prefix: %s / Path: %s", self.recording_mode, self.autostart_recording, self.prefix_recording, self.output_directory)
+        split = " --split --size 10"
+        rospy.loginfo("Recording mode: %s / Autostart: %s / Prefix: %s / Path: %s / Compressed: %s / Split: %sMB", 
+                   self.recording_mode, self.autostart_recording, self.prefix_recording, self.output_directory, self.compression, self.split_size_mb)
+        
+        # configure recording
+        self.command = ['rosrun', 'rosbag', 'record']
+        self.command.append('__name:=data_recording_recorder')
 
+        ## add prefix to file if defined
+        if ( self.prefix_recording != ''):
+          self.command.append('-o')
+          self.command.append(self.prefix_recording)
+
+        ## activate compression if defined
+        if ( self.compression == True):
+          self.command.append('-j')  
+
+        ## split rosbag if defined
+        if ( self.split_size_mb > 0):
+          self.command.append('--split')
+          self.command.append('--size=' + str(self.split_size_mb))
+
+        ## define recording mode
         if self.recording_mode == "include":
             if self.topics_include == []:
                 rospy.logerr('No include topics specified.')
                 quit()
             else:
                 rospy.loginfo("Included topics: %s", self.topics_include) 
-                self.command = ['rosrun', 'rosbag', 'record', '-j', '-e'] + self.topics_include  + ['-o', self.prefix_recording , '__name:=data_recording_recorder']
+                self.command.append('-e')
+                self.command = self.command + self.topics_include
         elif self.recording_mode == "exclude":
             if self.topics_exclude == []:
                 rospy.logerr('No exlude topics specified.')
                 quit()
             else:
                 rospy.loginfo("Excluded topics: %s", self.topics_exclude) 
-                self.command = ['rosrun', 'rosbag', 'record', '-j', '-a', '-x'] + self.topics_exclude + ['-o', self.prefix_recording , '__name:=data_recording_recorder']
+                self.command.append('-x')
+                self.command = self.command + self.topics_exclude
         else:
-            self.command = ['rosrun', 'rosbag', 'record', '-j', '-a', '-o', self.prefix_recording , '__name:=data_recording_recorder']
+                self.command.append('-a')
 
+        rospy.loginfo('Command: %s', self.command)
         self.process = None
         self.recording = False
 
