@@ -4,9 +4,6 @@ import rospy
 import rosnode
 from std_srvs.srv import Trigger, TriggerResponse
 
-import os
-from os.path import expanduser
-
 import subprocess
 
 class DataRecorder():
@@ -15,18 +12,22 @@ class DataRecorder():
         self.start_recording_service = rospy.Service('/start_recording', Trigger, self.start_recording)
         self.stop_recording_service = rospy.Service('/stop_recording', Trigger, self.stop_recording)
 
-        self.output_directory = expanduser("~") + rospy.get_param('~output_directory', '/ros/bagfiles/')
+        self.output_directory = rospy.get_param('~output_directory', '/media/bagfiles/')
         self.autostart_recording = rospy.get_param('~autostart_recording', True)
         self.prefix_recording = rospy.get_param('~prefix', '')
 
-        self.topics_include = rospy.get_param('~topics_include', [])
-        self.topics_exclude = rospy.get_param('~topics_exclude', [])
+        topics_include = rospy.get_param('~topics_include', [])
+        self.topics_include_str = "|".join(str(x) for x in topics_include)
+
+        topics_exclude = rospy.get_param('~topics_exclude', [])
+        self.topics_exclude_str = "|".join(str(x) for x in topics_exclude)
+
         self.recording_mode = rospy.get_param('~recording_mode', 'all')
         self.compression = rospy.get_param('~compression', 'false')
         self.split_size_mb = rospy.get_param('~split_size_mb', 0)
 
         split = " --split --size 10"
-        rospy.loginfo("Recording mode: %s / Autostart: %s / Prefix: %s / Path: %s / Compressed: %s / Split: %sMB", 
+        rospy.loginfo("Recording mode: %s / Autostart: %s / Prefix: %s / Path: %s / Compressed: %s / Split: %sMB",
                    self.recording_mode, self.autostart_recording, self.prefix_recording, self.output_directory, self.compression, self.split_size_mb)
         
         # configure recording
@@ -49,21 +50,22 @@ class DataRecorder():
 
         ## define recording mode
         if self.recording_mode == "include":
-            if self.topics_include == []:
+            if not self.topics_include_str:
                 rospy.logerr('No include topics specified.')
                 quit()
             else:
-                rospy.loginfo("Included topics: %s", self.topics_include) 
+                rospy.loginfo("Included topics: %s", self.topics_include_str)
                 self.command.append('-e')
-                self.command = self.command + self.topics_include
+                self.command.append(self.topics_include_str)
         elif self.recording_mode == "exclude":
-            if self.topics_exclude == []:
+            if not self.topics_exclude_str:
                 rospy.logerr('No exlude topics specified.')
                 quit()
             else:
-                rospy.loginfo("Excluded topics: %s", self.topics_exclude) 
+                self.command.append('-a')
+                rospy.loginfo("Excluded topics: %s", self.topics_exclude_str)
                 self.command.append('-x')
-                self.command = self.command + self.topics_exclude
+                self.command.append(self.topics_exclude_str)
         else:
                 self.command.append('-a')
 
@@ -93,7 +95,7 @@ class DataRecorder():
             rospy.logerr('Not Recording')
             return TriggerResponse(False, 'Not Recording')
 
-        rosnode.kill_nodes(['/data_recording_recorder'])
+        rosnode.kill_nodes([rospy.get_namespace() + '/data_recording_recorder'])
 
         self.process = None
         self.recording = False
