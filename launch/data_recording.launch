@@ -5,6 +5,7 @@
 
     <arg name="srv_start_recording" default="/start_recording"/>
     <arg name="srv_stop_recording" default="/stop_recording"/>
+    <arg name="topic_recording_state" default="/recording_state"/>
 
     <!-- data recording node -->
     <arg name="config_file" default="$(find data_recording)/config/config.yaml" />
@@ -12,6 +13,7 @@
         <rosparam file="$(arg config_file)" command="load" />
         <remap from="/start_recording" to="$(arg srv_start_recording)" />
         <remap from="/stop_recording" to="$(arg srv_stop_recording)" />
+        <remap from="/recording_state" to="$(arg topic_recording_state)" />
     </node>
 
 </launch>

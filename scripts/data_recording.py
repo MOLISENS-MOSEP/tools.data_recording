@@ -3,6 +3,7 @@
 import rospy
 import rosnode
 from std_srvs.srv import Trigger, TriggerResponse
+from std_msgs.msg import Bool
 
 import subprocess
 
@@ -11,6 +12,7 @@ class DataRecorder():
     def __init__(self):
         self.start_recording_service = rospy.Service('/start_recording', Trigger, self.start_recording)
         self.stop_recording_service = rospy.Service('/stop_recording', Trigger, self.stop_recording)
+        self.state_publisher = rospy.Publisher('/recording_state', Bool, queue_size=1)
 
         self.output_directory = rospy.get_param('~output_directory', '/media/bagfiles/')
         self.autostart_recording = rospy.get_param('~autostart_recording', True)
@@ -25,6 +27,8 @@ class DataRecorder():
         self.recording_mode = rospy.get_param('~recording_mode', 'all')
         self.compression = rospy.get_param('~compression', 'false')
         self.split_size_mb = rospy.get_param('~split_size_mb', 0)
+
+        self.publish_state_rate = rospy.get_param('~publish_state_rate', 1)
 
         split = " --split --size 10"
         rospy.loginfo("Recording mode: %s / Autostart: %s / Prefix: %s / Path: %s / Compressed: %s / Split: %sMB",
@@ -74,6 +78,11 @@ class DataRecorder():
         self.recording = False
 
         rospy.loginfo('Data Recorder Started')
+
+        if self.publish_state_rate > 0:
+            self.publish_state_timer = \
+                rospy.Timer(rospy.Duration(1.0 / self.publish_state_rate), self.publish_state)
+
         if ( self.autostart_recording ):
             self.process = subprocess.Popen(self.command, cwd=self.output_directory)
             self.recording = True
@@ -102,6 +111,11 @@ class DataRecorder():
 
         rospy.loginfo('Stopped Recording')
         return TriggerResponse(True, 'Stopped Recording')
+
+    def publish_state(self, event=None):
+        state = Bool()
+        state.data = self.recording
+        self.state_publisher.publish(state)
 
 
 if __name__ == "__main__":

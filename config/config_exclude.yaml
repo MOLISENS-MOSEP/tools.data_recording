@@ -3,6 +3,8 @@ prefix: 'vif'
 autostart_recording: true    # true or false
 compression: false            # true or false
 split_size_mb: 0           # 0: not splitted, >0 splitted
+publish_state_rate: 1        # Publish state (recording or not recording) with rate in Hz
+                             # Set rate to 0 for disabling publishing
 recording_mode: 'exclude'    # all: record all topics
                              # include: included topics
                              # exclude: all topics - excluded topics
