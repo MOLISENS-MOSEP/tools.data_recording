@@ -7,6 +7,9 @@ It is possible to start recording data in 3 ways:
 - to record only included topics
 - to record all topics without excluded topics.
 
+Based on following implementation from Doug Morrison:
+https://github.com/dougsm/rosbag_recording_services
+
 
 ## Config files
 With the config file the recording mode must be defined. Every config file has declared parameters:
@@ -52,3 +55,4 @@ Stop recording:
 ```
 rosservice call /stop_recording 
 ```
+
