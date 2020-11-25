@@ -1,4 +1,4 @@
-output_directory: '/media/bagfiles'      # absolute path to directory
+output_directory: '/home/markus/ros/bagfiles'      # absolute path to directory
 prefix: 'vif'
 autostart_recording: true    # true or false
 compression: false            # true or false

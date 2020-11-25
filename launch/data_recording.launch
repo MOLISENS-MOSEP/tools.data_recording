@@ -4,14 +4,16 @@
     <rosparam command="delete" param="/data_recording" />
 
     <arg name="srv_start_recording" default="/start_recording"/>
+    <arg name="srv_start_recording_prefix" default="/start_recording_prefix"/>
     <arg name="srv_stop_recording" default="/stop_recording"/>
     <arg name="topic_recording_state" default="/recording_state"/>
 
     <!-- data recording node -->
     <arg name="config_file" default="$(find data_recording)/config/config.yaml" />
-    <node name="data_recording_node" pkg="data_recording" type="data_recording.py" output="screen" >
+    <node name="data_recording_node" pkg="data_recording" type="data_recording_node.py" output="screen" >
         <rosparam file="$(arg config_file)" command="load" />
         <remap from="/start_recording" to="$(arg srv_start_recording)" />
+        <remap from="/start_recording_prefix" to="$(arg srv_start_recording_prefix)" />
         <remap from="/stop_recording" to="$(arg srv_stop_recording)" />
         <remap from="/recording_state" to="$(arg topic_recording_state)" />
     </node>

@@ -5,12 +5,18 @@ import rosnode
 from std_srvs.srv import Trigger, TriggerResponse
 from std_msgs.msg import Bool
 
+import data_recording 
+from data_recording.srv import DataRecording, DataRecordingResponse
+
 import subprocess
 
 class DataRecorder():
 
     def __init__(self):
+
         self.start_recording_service = rospy.Service('/start_recording', Trigger, self.start_recording)
+        self.start_recording_prefix_service = rospy.Service('/start_recording_extended', DataRecording, self.start_recording_extended)
+
         self.stop_recording_service = rospy.Service('/stop_recording', Trigger, self.stop_recording)
         self.state_publisher = rospy.Publisher('/recording_state', Bool, queue_size=1)
 
@@ -38,10 +44,6 @@ class DataRecorder():
         self.command = ['rosrun', 'rosbag', 'record']
         self.command.append('__name:=data_recording_recorder')
 
-        ## add prefix to file if defined
-        if ( self.prefix_recording != ''):
-          self.command.append('-o')
-          self.command.append(self.prefix_recording)
 
         ## activate compression if defined
         if ( self.compression == True):
@@ -94,11 +96,36 @@ class DataRecorder():
             rospy.logerr('Already Recording')
             return TriggerResponse(False, 'Already Recording')
 
-        self.process = subprocess.Popen(self.command, cwd=self.output_directory)
+        command = self.command
+        ## add prefix to file if defined
+        if ( self.prefix_recording != ''):
+          command.append('-o')
+          command.append(self.prefix_recording)
+
+        self.process = subprocess.Popen(command, cwd=self.output_directory)
         self.recording = True
         rospy.loginfo('Started recorder, PID %s' % self.process.pid)
         return TriggerResponse(True, 'Started recorder, PID %s' % self.process.pid)
 
+    def start_recording_extended(self, req):
+        print(req)
+        if self.recording:
+            rospy.logerr('Already Recording')
+            return TriggerResponse(False, 'Already Recording')
+
+        command = self.command
+        ## add prefix to file if defined
+        if ( self.prefix_recording != ''):
+
+          prefix_recording = self.prefix_recording + "_" + req.bagname_prefix_extension
+          command.append('-o')
+          command.append(prefix_recording)
+
+        self.process = subprocess.Popen(command, cwd=self.output_directory)
+        self.recording = True
+        rospy.loginfo('Started recorder, PID %s' % self.process.pid)
+        return DataRecordingResponse(True, 'Started recorder, PID %s' % self.process.pid)
+        
     def stop_recording(self, req):
         if not self.recording:
             rospy.logerr('Not Recording')
