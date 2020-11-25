@@ -22,14 +22,12 @@ catkin_package(
 )
 
 
-#catkin_install_python(PROGRAMS scripts/data_recording.py DESTINATION ${CATKIN_PACKAGE_BIN_DESTINATION})
-
 #############
 ## Install ##
 #############
 
 install(PROGRAMS
-   scripts/data_recording.py
+   scripts/data_recording_node.py
    DESTINATION ${CATKIN_PACKAGE_BIN_DESTINATION}
 )
 
