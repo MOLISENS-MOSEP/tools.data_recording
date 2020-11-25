@@ -111,7 +111,7 @@ class DataRecorder():
         print(req)
         if self.recording:
             rospy.logerr('Already Recording')
-            return TriggerResponse(False, 'Already Recording')
+            return DataRecordingResponse(False, 'Already Recording')
 
         command = self.command
         ## add prefix to file if defined
