@@ -1,4 +1,4 @@
-#!/usr/bin/env python
+#!/usr/bin/env python3
 
 import rospy
 import rosnode
@@ -9,6 +9,7 @@ import data_recording
 from data_recording.srv import DataRecording, DataRecordingResponse
 
 import subprocess
+from copy import deepcopy
 
 class DataRecorder():
 
@@ -37,7 +38,7 @@ class DataRecorder():
         self.publish_state_rate = rospy.get_param('~publish_state_rate', 1)
 
         split = " --split --size 10"
-        rospy.loginfo("Recording mode: %s / Autostart: %s / Prefix: %s / Path: %s / Compressed: %s / Split: %sMB",
+        rospy.loginfo('Data Recorder / Mode: %s / Autostart: %s / Prefix: %s / Path: %s / Compressed: %s / Split: %sMB',
                    self.recording_mode, self.autostart_recording, self.prefix_recording, self.output_directory, self.compression, self.split_size_mb)
         
         # configure recording
@@ -57,46 +58,49 @@ class DataRecorder():
         ## define recording mode
         if self.recording_mode == "include":
             if not self.topics_include_str:
-                rospy.logerr('No include topics specified.')
+                rospy.logerr('Data Recorder / No include topics specified.')
                 quit()
             else:
-                rospy.loginfo("Included topics: %s", self.topics_include_str)
+                rospy.loginfo('Data Recorder / Included topics: %s', self.topics_include_str)
                 self.command.append('-e')
                 self.command.append(self.topics_include_str)
         elif self.recording_mode == "exclude":
             if not self.topics_exclude_str:
-                rospy.logerr('No exlude topics specified.')
+                rospy.logerr('Data Recorder / No exlude topics specified.')
                 quit()
             else:
                 self.command.append('-a')
-                rospy.loginfo("Excluded topics: %s", self.topics_exclude_str)
+                rospy.loginfo('Data Recorder / Excluded topics: %s', self.topics_exclude_str)
                 self.command.append('-x')
                 self.command.append(self.topics_exclude_str)
         else:
                 self.command.append('-a')
 
-        rospy.loginfo('Command: %s', self.command)
+        rospy.loginfo('Data Recorder / Command: %s', self.command)
         self.process = None
         self.recording = False
 
-        rospy.loginfo('Data Recorder Started')
+        rospy.loginfo('Data Recorder / Started')
 
         if self.publish_state_rate > 0:
             self.publish_state_timer = \
                 rospy.Timer(rospy.Duration(1.0 / self.publish_state_rate), self.publish_state)
 
         if ( self.autostart_recording ):
-            self.process = subprocess.Popen(self.command, cwd=self.output_directory)
+            command = deepcopy(self.command)
+            command.append('-o') 
+            command.append(self.prefix_recording)
+            self.process = subprocess.Popen(command, cwd=self.output_directory)
             self.recording = True
-            rospy.loginfo('Started recorder, PID %s' % self.process.pid)
+            rospy.loginfo('Data Recorder / Start recording, PID %s' % self.process.pid)
 
 
     def start_recording(self, req):
         if self.recording:
-            rospy.logerr('Already Recording')
+            rospy.logerr('Data Recorder / Already Recording')
             return TriggerResponse(False, 'Already Recording')
 
-        command = self.command
+        command = deepcopy(self.command)
         ## add prefix to file if defined
         if ( self.prefix_recording != ''):
           command.append('-o')
@@ -104,7 +108,7 @@ class DataRecorder():
 
         self.process = subprocess.Popen(command, cwd=self.output_directory)
         self.recording = True
-        rospy.loginfo('Started recorder, PID %s' % self.process.pid)
+        rospy.loginfo('Data Recorder / Start recording, PID %s' % self.process.pid)
         return TriggerResponse(True, 'Started recorder, PID %s' % self.process.pid)
 
     def start_recording_extended(self, req):
@@ -113,7 +117,7 @@ class DataRecorder():
             rospy.logerr('Already Recording')
             return DataRecordingResponse(False, 'Already Recording')
 
-        command = self.command
+        command = deepcopy(self.command)
         ## add prefix to file if defined
         if ( self.prefix_recording != ''):
 
@@ -123,12 +127,12 @@ class DataRecorder():
 
         self.process = subprocess.Popen(command, cwd=self.output_directory)
         self.recording = True
-        rospy.loginfo('Started recorder, PID %s' % self.process.pid)
+        rospy.loginfo('Data Recorder / Start recording, PID %s' % self.process.pid)
         return DataRecordingResponse(True, 'Started recorder, PID %s' % self.process.pid)
         
     def stop_recording(self, req):
         if not self.recording:
-            rospy.logerr('Not Recording')
+            rospy.logerr('Data Recorder / Not Recording')
             return TriggerResponse(False, 'Not Recording')
 
         rosnode.kill_nodes([rospy.get_namespace() + '/data_recording_recorder'])
@@ -136,7 +140,7 @@ class DataRecorder():
         self.process = None
         self.recording = False
 
-        rospy.loginfo('Stopped Recording')
+        rospy.loginfo('Data Recorder / Stopped Recording')
         return TriggerResponse(True, 'Stopped Recording')
 
     def publish_state(self, event=None):
@@ -146,6 +150,6 @@ class DataRecorder():
 
 
 if __name__ == "__main__":
-    rospy.init_node('data_recording_node started!')
+    rospy.init_node('data_recording started!')
     DataRecorder()
     rospy.spin()
