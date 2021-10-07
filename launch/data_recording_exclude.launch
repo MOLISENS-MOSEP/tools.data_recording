@@ -1,11 +1,13 @@
 <?xml version="1.0"?>
 <launch>
 
-    <arg name="config_flie" value="$(find data_recording)/config/config_exclude.yaml"/>
+    <arg name="config_file" default="$(find data_recording)/config/config_exclude.yaml"/>
+    <arg name="output_directory" default=""/>  <!-- default output directory is stored in the yaml file -->
 
     <!-- Data recording-->
     <include file="$(find data_recording)/launch/data_recording.launch">
-        <arg name="config_file" value="$(arg config_flie)"/>
+        <arg name="config_file" value="$(arg config_file)"/>
+        <arg name="output_directory" value="$(arg output_directory)" if="$(eval arg('output_directory') != '')" />
     </include>
 
 </launch>
