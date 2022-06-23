@@ -1,3 +1,7 @@
+
+# NOT UPDATED!
+# TODO: update!
+
 # Data Recording
 
 Recording all data takes up a lot of disk space. Sometimes we only need specific topics or would start/stop the logging at a specific event. Therefore, this node can be used to record data depending on a config file (include or exclude topics). Additionally, the data recording can be started/stopped with a ROS service.

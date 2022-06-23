@@ -1,0 +1,17 @@
+# config/data_recording.param.yaml
+---
+
+# Node-specific parameters
+/devbot/data_recording:
+  ros__parameters:
+
+    output_directory:           '/home/user/ARG/logs/bagfiles/'    # absolute path to directory
+    prefix:                     'test'
+    autostart_recording:        true
+    split_size_mb:              10000                              # [MB]
+    recording_mode:             'include'                          # all, include, exclude   # exclude not yet implemented
+    storage_format:             'sqlite3'                          # sqlite3, mcap
+
+    topics_include:             ['tf', 'tf_static', 'clock', 'devbot/lap_info']
+   # topics_exclude:             ['tf', 'devbot/safety_layer']                               # exclude not yet implemented
+

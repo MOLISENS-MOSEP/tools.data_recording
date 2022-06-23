@@ -1,0 +1,33 @@
+<?xml version="1.0"?>
+<package format="3">
+  <name>data_recording</name>
+  <version>0.9.0</version>
+  <description>ROS2 package to allow starting and stopping of rosbag recordings via service calls.</description>
+
+  <maintainer email="markus.schratter@v2c2.at">Markus Schratter</maintainer>
+  <maintainer email="k.ml@arti-robots.com">Konstantin Mautner-Lassnig</maintainer>  
+  <maintainer email="markus.postl@v2c2.at">Markus Postl</maintainer>
+  
+  <license>Apache License 2.0</license>
+
+  <buildtool_depend>ament_python</buildtool_depend>
+
+  <depend>rclpy</depend>
+
+  <build_depend>std_msgs</build_depend>
+  <build_depend>std_srvs</build_depend>
+  <build_depend>diagnostics_msgs</build_depend>
+  <build_depend>data_recording_msgs</build_depend>
+
+  <exec_depend>std_msgs</exec_depend>
+  <exec_depend>std_srvs</exec_depend>
+  <exec_depend>diagnostics_msgs</exec_depend>
+  <exec_depend>data_recording_msgs</exec_depend>
+
+  <exec_depend>rosidl_default_runtime</exec_depend>
+
+  <export>
+    <build_type>ament_python</build_type>
+  </export>
+
+</package>
