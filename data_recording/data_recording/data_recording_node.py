@@ -39,15 +39,18 @@ class DataRecorder(Node):
         self.declare_parameter('prefix', '')
         self.declare_parameter('topics_include', Parameter.Type.STRING_ARRAY)
         self.declare_parameter('topics_exclude', Parameter.Type.STRING_ARRAY)
-        self.declare_parameter('recording_mode', 'all')        
+        self.declare_parameter('recording_mode', 'all')    
         self.declare_parameter('split_size_mb', 0)   
-        self.declare_parameter('storage_format', 'sqlite3')                   
+        self.declare_parameter('storage_format', 'sqlite3')         
+        self.declare_parameter('timestamp', True)
 
         
         self.storage_format = self.get_parameter("storage_format").get_parameter_value().string_value
         self.output_directory = self.get_parameter("output_directory").get_parameter_value().string_value
         self.autostart_recording = self.get_parameter("autostart_recording").get_parameter_value().bool_value
         self.prefix_recording = self.get_parameter("prefix").get_parameter_value().string_value
+        self.timestamp = self.get_parameter("timestamp").get_parameter_value().bool_value
+        
 
         self.recording_mode = self.get_parameter("recording_mode").get_parameter_value().string_value
         #print(self.recording_mode)
@@ -132,20 +135,21 @@ class DataRecorder(Node):
 
     def generate_rosbag_prefix(self, command, extension):
         command_new = deepcopy(command)
-        now = datetime.now()
-        dt_string = now.strftime("%Y_%m_%d-%H_%M_%S") 
+        
+        if self.timestamp is True:
+          now = datetime.now()
+          dt_string = now.strftime("_%Y_%m_%d-%H_%M_%S") 
+        else:
+          dt_string = ''
 
         if ( self.prefix_recording ):
             command_new.append('-o')
             if (extension == ''):
-                bag_name = self.prefix_recording + "_" + dt_string
-                command_new.append(bag_name)
-                self.get_logger().info('Data Recorder / Bag name: {}'.format(bag_name))
-
+                bag_name = self.prefix_recording + dt_string
             else:
-                bag_name = self.prefix_recording + "_" + extension + "_" + dt_string
-                command_new.append(bag_name)
-                self.get_logger().info('Data Recorder / Bag name: {}'.format(bag_name))
+                bag_name = self.prefix_recording + "_" + extension + dt_string
+            command_new.append(bag_name)
+            self.get_logger().info('Data Recorder / Bag name: {}'.format(bag_name))
 
         return command_new
 
