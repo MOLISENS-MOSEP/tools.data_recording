@@ -99,17 +99,15 @@ class DataRecorder(Node):
                 self.get_logger().error('Data Recorder / No exlude topics specified.')
                 quit()
             else:
-                self.get_logger().error('Data Recorder / No exlude topics specified. NOT YET IMPLEMENTED')
-              #  self.command.append('-a')
-              #  self.command.append('-x')
-              #  ex = '"/'
-              #  for topic_exclude in self.topics_exclude:
-              #    #self.command.append(topic_exclude)
-              #    ex = ex + topic_exclude + ' | /'
-              #  ex = ex + '"'
-                ex = '/tf | /devbot/safety_layer'
-                self.command.append(ex)  
-                print(self.command)       
+                self.get_logger().info(f'Data Recorder / Excluding topics {self.topics_exclude}')
+                self.command.append('-a')
+                self.command.append('-x')
+
+                ex = self.topics_exclude + ['(.*)/data_recording(.*)', '(.*)/recording(.*)']
+                ex = '|'.join(ex)
+                
+                self.command.append(ex)
+                # print(self.command)
 
 
         else:
