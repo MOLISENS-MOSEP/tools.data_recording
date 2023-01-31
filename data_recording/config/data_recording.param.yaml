@@ -11,7 +11,7 @@
     split_size_mb:              10000                              # [MB]
     recording_mode:             'include'                          # all, include, exclude   # exclude not yet implemented
     storage_format:             'sqlite3'                          # sqlite3, mcap
-    timestamp:                  true                               # Wheter to add the current datetime to the bagfile name.
+    timestamp_name:             true                               # Wheter to add the current datetime to the bagfile name.
 
     topics_include:             ['tf', 'tf_static', 'clock', 'devbot/lap_info']
    # topics_exclude:             ['tf', 'devbot/safety_layer']                               # exclude not yet implemented
