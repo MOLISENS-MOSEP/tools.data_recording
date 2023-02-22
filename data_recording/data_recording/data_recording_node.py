@@ -52,9 +52,14 @@ class DataRecorder(Node):
         self.declare_parameter("split_size_mb", 0)
         self.declare_parameter("storage_format", "sqlite3")
         self.declare_parameter("timestamp_name", True)
+        self.declare_parameter("qos_profile_overrides", False)
+        self.declare_parameter("qos_profile_overrides_file", "")
 
         self.storage_format = (
             self.get_parameter("storage_format").get_parameter_value().string_value
+        )
+        self.use_sim_time = (
+            self.get_parameter("use_sim_time").get_parameter_value().bool_value
         )
         self.output_directory = (
             self.get_parameter("output_directory").get_parameter_value().string_value
@@ -67,6 +72,12 @@ class DataRecorder(Node):
         )
         self.timestamp_name = (
             self.get_parameter("timestamp_name").get_parameter_value().bool_value
+        )
+        self.qos_profile_overrides = (
+            self.get_parameter("qos_profile_overrides").get_parameter_value().bool_value
+        )
+        self.qos_profile_overrides_file = (
+            self.get_parameter("qos_profile_overrides_file").get_parameter_value().string_value
         )
 
         self.recording_mode = (
@@ -109,6 +120,18 @@ class DataRecorder(Node):
 
         # configure recording
         self.command = ["ros2", "bag", "record", "-s", self.storage_format]
+        
+        if self.qos_profile_overrides is False:
+            self.get_logger().info('No QoS file defined, using defaults.')
+        elif os.path.isfile(self.qos_profile_overrides_file):
+            self.get_logger().info(f'Setting QoS profile from file: {self.qos_profile_overrides_file}')
+            self.command.append("--qos-profile-overrides-path")
+            self.command.append(self.qos_profile_overrides_file)
+        else:
+            raise ValueError(f'No such file: {self.qos_profile_overrides_file}')
+        
+        if self.use_sim_time:
+            self.command.append("--use-sim-time")
 
         ## split rosbag if defined
         if int(self.split_size_mb) > 0:
