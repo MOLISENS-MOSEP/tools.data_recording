@@ -16,6 +16,7 @@ import os
 import signal
 from copy import deepcopy
 from datetime import datetime
+from shutil import copyfile
 
 
 class DataRecorder(Node):
@@ -54,6 +55,8 @@ class DataRecorder(Node):
         self.declare_parameter("timestamp_name", True)
         self.declare_parameter("qos_profile_overrides", False)
         self.declare_parameter("qos_profile_overrides_file", "")
+        self.declare_parameter("copy_extra_files_to_bag", False)
+        self.declare_parameter("files_to_copy", Parameter.Type.STRING_ARRAY)
 
         self.storage_format = (
             self.get_parameter("storage_format").get_parameter_value().string_value
@@ -78,6 +81,12 @@ class DataRecorder(Node):
         )
         self.qos_profile_overrides_file = (
             self.get_parameter("qos_profile_overrides_file").get_parameter_value().string_value
+        )
+        self.copy_extra_files_to_bag = (
+            self.get_parameter("copy_extra_files_to_bag").get_parameter_value().bool_value
+        )
+        self.files_to_copy = (
+            self.get_parameter("files_to_copy").get_parameter_value().string_array_value
         )
 
         self.recording_mode = (
@@ -262,11 +271,19 @@ class DataRecorder(Node):
                 self.get_logger().info(
                     "Data Recorder / Start recording, PID {}".format(self.process.pid)
                 )
+                if self.copy_extra_files_to_bag is True:
+                    self.copy_metadata()
             return True, "Started recording, PID {}".format(self.process.pid)
 
         else:
             self.get_logger().error("Data Recorder / Recording directory not available")
             return False, "Recording directory not available"
+
+    def copy_metadata(self):
+        if len(self.files_to_copy) == 0:
+            raise ValueError("Parameter copy_extra_files_to_bag was set to True, but no files were given. Set files_to_copy.")
+        for src in self.files_to_copy:
+            copyfile(src, self.output_directory)
 
     def stop_recording(self):
         if not self.recording:

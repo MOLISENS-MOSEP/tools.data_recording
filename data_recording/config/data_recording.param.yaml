@@ -12,7 +12,10 @@
     recording_mode:             'include'                          # all, include, exclude   # exclude not yet implemented
     storage_format:             'sqlite3'                          # sqlite3, mcap
     timestamp_name:             true                               # Wheter to add the current datetime to the bagfile name.
+    qos_profile_overrides:      false                              
+    qos_profile_overrides_file: ''                                 
+    copy_extra_files_to_bag:    false                              # Wheter to copy additonal file(s) to the bagfile folder such as the ouster metadata.
+    files_to_copy:              ['']                               # A list of the files to copy.
 
     topics_include:             ['tf', 'tf_static', 'clock', 'devbot/lap_info']
    # topics_exclude:             ['tf', 'devbot/safety_layer']                               # exclude not yet implemented
-
