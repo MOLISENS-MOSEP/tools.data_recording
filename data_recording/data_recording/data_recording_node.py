@@ -60,18 +60,24 @@ class DataRecorder(Node):
 
         self.storage_format = (self.get_parameter("storage_format").get_parameter_value().string_value)
         self.use_sim_time = (self.get_parameter("use_sim_time").get_parameter_value().bool_value)
-        self.output_directory = (self.get_parameter("output_directory").get_parameter_value().string_value)
+        self.output_directory = os.path.expandvars(
+            self.get_parameter("output_directory").get_parameter_value().string_value
+        )
         self.autostart_recording = (self.get_parameter("autostart_recording").get_parameter_value().bool_value)
         self.prefix_recording = (self.get_parameter("prefix").get_parameter_value().string_value)
         self.timestamp_name = (self.get_parameter("timestamp_name").get_parameter_value().bool_value)
         
         self.qos_profile_overrides = (self.get_parameter("qos_profile_overrides").get_parameter_value().bool_value)
         if self.qos_profile_overrides:
-            self.qos_profile_overrides_file = (self.get_parameter("qos_profile_overrides_file").get_parameter_value().string_value)  
+            self.qos_profile_overrides_file = os.path.expandvars(
+                self.get_parameter("qos_profile_overrides_file").get_parameter_value().string_value
+            )  
                 
         self.copy_extra_files_to_bag = (self.get_parameter("copy_extra_files_to_bag").get_parameter_value().bool_value)
         if self.copy_extra_files_to_bag:
-            self.files_to_copy = (self.get_parameter("files_to_copy").get_parameter_value().string_array_value)
+            self.files_to_copy = os.path.expandvars(
+                self.get_parameter("files_to_copy").get_parameter_value().string_array_value
+            )
 
         self.recording_mode = (self.get_parameter("recording_mode").get_parameter_value().string_value)
         # print(self.recording_mode)
