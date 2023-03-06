@@ -11,12 +11,14 @@ from data_recording_msgs.srv import DataRecording
 
 from rclpy.parameter import Parameter
 
+import atexit
 import subprocess
 import os
 import signal
 from copy import deepcopy
 from datetime import datetime
 from shutil import copyfile
+from pathlib import Path
 
 
 class DataRecorder(Node):
@@ -75,9 +77,9 @@ class DataRecorder(Node):
                 
         self.copy_extra_files_to_bag = (self.get_parameter("copy_extra_files_to_bag").get_parameter_value().bool_value)
         if self.copy_extra_files_to_bag:
-            self.files_to_copy = os.path.expandvars(
-                self.get_parameter("files_to_copy").get_parameter_value().string_array_value
-            )
+            self.files_to_copy = [os.path.expandvars(file) for file in 
+                                  self.get_parameter("files_to_copy").get_parameter_value().string_array_value]
+            
 
         self.recording_mode = (self.get_parameter("recording_mode").get_parameter_value().string_value)
         # print(self.recording_mode)
@@ -109,9 +111,9 @@ class DataRecorder(Node):
         self.command = ["ros2", "bag", "record", "-s", self.storage_format]
         
         if self.qos_profile_overrides is False:
-            self.get_logger().info('No QoS file defined, using defaults.')
+            self.get_logger().info('Data Recorder / No QoS file defined, using defaults.')
         elif os.path.isfile(self.qos_profile_overrides_file):
-            self.get_logger().info(f'Setting QoS profile from file: {self.qos_profile_overrides_file}')
+            self.get_logger().info(f'Data Recorder / Setting QoS profile from file: {self.qos_profile_overrides_file}')
             self.command.append("--qos-profile-overrides-path")
             self.command.append(self.qos_profile_overrides_file)
         else:
@@ -188,11 +190,11 @@ class DataRecorder(Node):
         if self.prefix_recording:
             command_new.append("-o")
             if extension == "":
-                bag_name = self.prefix_recording + dt_string
+                self.bag_name = self.prefix_recording + dt_string
             else:
-                bag_name = self.prefix_recording + "_" + extension + dt_string
-            command_new.append(bag_name)
-            self.get_logger().info("Data Recorder / Bag name: {}".format(bag_name))
+                self.bag_name = self.prefix_recording + "_" + extension + dt_string
+            command_new.append(self.bag_name)
+            self.get_logger().info("Data Recorder / Bag name: {}".format(self.bag_name))
 
         return command_new
 
@@ -250,7 +252,7 @@ class DataRecorder(Node):
                     "Data Recorder / Start recording, PID {}".format(self.process.pid)
                 )
                 if self.copy_extra_files_to_bag is True:
-                    self.copy_metadata()
+                    atexit.register(self.copy_metadata)
             return True, "Started recording, PID {}".format(self.process.pid)
 
         else:
@@ -261,7 +263,9 @@ class DataRecorder(Node):
         if len(self.files_to_copy) == 0:
             raise ValueError("Parameter copy_extra_files_to_bag was set to True, but no files were given. Set files_to_copy.")
         for src in self.files_to_copy:
-            copyfile(src, self.output_directory)
+            dest = Path(self.output_directory) / self.bag_name / Path(src).name
+            self.get_logger().info(f'Data Recorder / Copying file from {src}, to {dest}')
+            copyfile(src, dest)
 
     def stop_recording(self):
         if not self.recording:
