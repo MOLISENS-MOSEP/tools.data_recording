@@ -31,7 +31,7 @@ def generate_launch_description():
     data_recording_param_file = get_param_file('data_recording', 'data_recording.param.yaml')
     data_recording_param = DeclareLaunchArgument('data_recording_param', default_value=data_recording_param_file, description='parameter file for ARG configuration')
 
-    folder_rosbag = str(Path.home()) + '/ARG/logs/bagfiles/'
+    folder_rosbag = str(Path.home()) + '/MOLISENS/bagfiles/test'
     ld = LaunchDescription()
     data_recording_node = Node(
         package='data_recording',
@@ -45,7 +45,7 @@ def generate_launch_description():
             LaunchConfiguration('data_recording_param'),
             {"output_directory": folder_rosbag, "storage_format": "mcap"}
         ],
-        namespace='devbot',
+        namespace=None,
     )
 
     ld.add_action(data_recording_param)
