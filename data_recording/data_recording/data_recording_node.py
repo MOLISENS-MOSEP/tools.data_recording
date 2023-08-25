@@ -46,14 +46,14 @@ class DataRecorder(Node):
             Bool, "data_recording/recording_state", 1
         )
 
-        self.declare_parameter("output_directory", "/home/datasets/")
-        self.declare_parameter("autostart_recording", True)
-        self.declare_parameter("prefix", "")
+        self.declare_parameter("output_directory", "'/home/grisi/MOLISENS/bagfiles'")
+        self.declare_parameter("autostart_recording", False)
+        self.declare_parameter("prefix", "test")
         self.declare_parameter("topics_include", Parameter.Type.STRING_ARRAY)
-        self.declare_parameter("topics_exclude", Parameter.Type.STRING_ARRAY)
+        self.declare_parameter("topics_exclude", [""])
         self.declare_parameter("recording_mode", "all")
         self.declare_parameter("split_size_mb", 0)
-        self.declare_parameter("storage_format", "sqlite3")
+        self.declare_parameter("storage_format", "mcap")
         self.declare_parameter("timestamp_name", True)
         self.declare_parameter("qos_profile_overrides", False)
         self.declare_parameter("qos_profile_overrides_file", "")
@@ -140,21 +140,23 @@ class DataRecorder(Node):
             if not self.topics_exclude:
                 self.get_logger().error("Data Recorder / No exlude topics specified.")
                 quit()
+                
+            self.command.append("-a")
+            self.command.append("-x")
+            rec_ex = ["(.*)/data_recording(.*)", "(.*)/recording(.*)"]
+            
+            if len(self.topics_exclude) == 0 or self.topics_exclude == [""]:
+                self.get_logger().info(
+                    "Data Recorder / No topics excluded/all topics included.")
+                self.command.append("|".join(rec_ex))
             else:
                 self.get_logger().info(
                     f"Data Recorder / Excluding topics {self.topics_exclude}"
                 )
-                self.command.append("-a")
-                self.command.append("-x")
-
-                ex = self.topics_exclude + [
-                    "(.*)/data_recording(.*)",
-                    "(.*)/recording(.*)",
-                ]
-                ex = "|".join(ex)
+                
+                ex = "|".join(self.topics_exclude + rec_ex)
 
                 self.command.append(ex)
-                # print(self.command)
 
         else:
             self.command.append("-a")

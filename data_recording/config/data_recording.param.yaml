@@ -2,20 +2,20 @@
 ---
 
 # Node-specific parameters
-/devbot/data_recording:
+/data_recording:
   ros__parameters:
 
-    output_directory:           '/home/user/ARG/logs/bagfiles/'    # absolute path to directory
+    output_directory:           '/home/grisi/MOLISENS/bagfiles'    # absolute path to directory
     prefix:                     'test'
-    autostart_recording:        true
+    autostart_recording:        false
     split_size_mb:              10000                              # [MB]
-    recording_mode:             'include'                          # all, include, exclude   # exclude not yet implemented
-    storage_format:             'sqlite3'                          # sqlite3, mcap
+    storage_format:             'mcap'                          # sqlite3, mcap
     timestamp_name:             true                               # Wheter to add the current datetime to the bagfile name.
     qos_profile_overrides:      false                              
     qos_profile_overrides_file: ''                                 
     copy_extra_files_to_bag:    false                              # Wheter to copy additonal file(s) to the bagfile folder such as the ouster metadata.
     files_to_copy:              ['']                               # A list of the files to copy.
 
-    topics_include:             ['tf', 'tf_static', 'clock', 'devbot/lap_info']
-   # topics_exclude:             ['tf', 'devbot/safety_layer']                               # exclude not yet implemented
+    recording_mode:             'all'                          # all, include, exclude   # exclude not yet implemented
+    # topics_include:             ['tf', 'tf_static', 'clock', 'devbot/lap_info']
+    topics_exclude:             ['']                               # exclude not yet implemented
