@@ -11,7 +11,7 @@ from data_recording_msgs.srv import DataRecording
 
 from rclpy.parameter import Parameter
 
-import atexit
+# import atexit
 import subprocess
 import os
 import signal
@@ -251,8 +251,9 @@ class DataRecorder(Node):
                 self.get_logger().info(
                     "Data Recorder / Start recording, PID {}".format(self.process.pid)
                 )
-                if self.copy_extra_files_to_bag is True:
-                    atexit.register(self.copy_metadata)
+                # if self.copy_extra_files_to_bag is True:
+                    # atexit.register(self.copy_metadata)
+                    # self.copy_metadata()
             return True, "Started recording, PID {}".format(self.process.pid)
 
         else:
@@ -271,6 +272,8 @@ class DataRecorder(Node):
         if not self.recording:
             self.get_logger().warn("Data Recorder / Not Recording")
         else:
+            if self.copy_extra_files_to_bag is True:
+                self.copy_metadata()
             os.kill(self.process.pid, signal.SIGINT)
             self.process = None
             self.recording = False
