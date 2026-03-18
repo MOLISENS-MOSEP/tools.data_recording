@@ -1,51 +1,74 @@
-# Data Recording Package - ROS2
+# Data Recording
 
-Recording all data takes up a lot of disk space. Sometimes we only need specific topics or would start/stop the logging at a specific event. Therefore, this node can be used to record data depending on a config file (include or exclude topics). Additionally, the data recording can be started/stopped with a ROS service.
+ROS 2 node for flexible rosbag recording with service-based start/stop control. Supports topic filtering (include/exclude modes), automatic bag splitting, and metadata file copying.
 
-It is possible to start recording data in 3 ways:
-- to record all topics
-- to record only included topics
-- to record all topics without excluded topics.
+## Packages
 
-Based on following implementation from Doug Morrison:
-https://github.com/dougsm/rosbag_recording_services
+| Package | Description |
+|---------|-------------|
+| `data_recording` | Python ROS 2 node wrapping `ros2 bag record` with service interfaces |
+| `data_recording_msgs` | Custom service definition for extended recording control |
 
+## Installation
 
-## Config files
-With the config file the recording mode must be defined. Every config file has declared parameters:
-- **output_directory** - Path of the folder where rosbag should be saved.
-- **autostart_recording** - When this parameter is true, the recording will be initially active. Defaults to false [true, false]
-- **prefix** - Prepend PREFIX to beginning of bag name. 
-- **timestamp_name** - Wheter to add the current datetime to the bagfile name. Defaults to true. [true, false]
-- **split_size_mb** - Split the ROSBAG after defined MB. Defaults to 0 (no splitting).
-- **recording_mode** - Recording mode. Defaults to all. [all, include, exclude]
-- **topics_include** - List of included topics. e.g. /lidar_middle_left/(.*)' - all topics with /lidar_middle_left/ are recorded. Regex can be used, standard rosbag behaviour"  
-- **topics_exclude** - List of excluded topics
-- **storage_format** - The rosbag format. Defaults to mcap.
-- **qos_profile_overrides** - Wheter or not to use the QoS settings defined in qos_profile_overrides_file. Defaults to false.
-- **qos_profile_overrides_file** - Path to the QoS file.
-- **copy_extra_files_to_bag** - Wheter or not to copy any additional files to the bagfile folder. Useful for sensor generated config files. Defaults to false.
-- **files_to_copy** - List of paths to files to copy.
-
-
-Example configurations can be found in the folder config.
-
-## Run the package
-```
-roslaunch data_recording data_recording.launch
-```
-It is recommanded to use the data recording via include and pass the config file to the data recording node.
-Check out `/data_recording/launch/data_recording.launch.py`.
-
-
-
-## Services for recording
-Start recording:
-```
-rosservice call /start_recording 
-```
-Stop recording:
-```
-rosservice call /stop_recording 
+```bash
+colcon build --packages-select data_recording data_recording_msgs
 ```
 
+## Usage
+
+```bash
+ros2 launch data_recording data_recording.launch.py
+```
+
+Pass a custom config file:
+
+```bash
+ros2 launch data_recording data_recording.launch.py data_recording_param:=/path/to/config.yaml
+```
+
+## Services
+
+| Service | Type | Description |
+|---------|------|-------------|
+| `/data_recording/start_recording` | `std_srvs/Trigger` | Start recording with default prefix |
+| `/data_recording/start_recording_extended` | `data_recording_msgs/DataRecording` | Start with custom bagname extension |
+| `/data_recording/stop_recording` | `std_srvs/Trigger` | Stop recording |
+
+Example:
+
+```bash
+ros2 service call /data_recording/start_recording std_srvs/srv/Trigger
+ros2 service call /data_recording/stop_recording std_srvs/srv/Trigger
+```
+
+## Published Topics
+
+| Topic | Type | Description |
+|-------|------|-------------|
+| `/diagnostics/data_recording` | `diagnostic_msgs/DiagnosticArray` | Recording status diagnostics |
+| `/data_recording/recording_state` | `std_msgs/Bool` | Whether recording is active |
+
+## Configuration
+
+See `data_recording/config/data_recording.param.yaml` for defaults.
+
+| Parameter | Default | Description |
+|-----------|---------|-------------|
+| `output_directory` | `$HOME/MOLISENS/bagfiles` | Where to save bagfiles |
+| `prefix` | `test` | Bagfile name prefix |
+| `autostart_recording` | `false` | Start recording on node startup |
+| `recording_mode` | `all` | `all`, `include` (only listed topics), or `exclude` (all except listed) |
+| `topics_include` | `[]` | Topics to record in `include` mode (supports regex) |
+| `topics_exclude` | `[]` | Topics to skip in `exclude` mode |
+| `split_size_mb` | `10000` | Split bag after this size (MB), 0 = no split |
+| `storage_format` | `mcap` | Bag format (`mcap` or `sqlite3`) |
+| `timestamp_name` | `true` | Append datetime to bagfile name |
+| `qos_profile_overrides` | `false` | Use custom QoS profile file |
+| `qos_profile_overrides_file` | `""` | Path to QoS overrides YAML |
+| `copy_extra_files_to_bag` | `false` | Copy additional files to bag directory |
+| `files_to_copy` | `[]` | List of file paths to copy |
+
+## License
+
+Apache 2.0
